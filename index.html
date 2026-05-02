@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة لغة الإشارة</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-box">
+                <div class="logo">🎮</div>
+                <h1>لعبة لغة الإشارة</h1>
+                <p class="subtitle">تعلم لغة الإشارة بطريقة ممتعة وتفاعلية</p>
+
+                <div class="switch-buttons">
+                    <button id="loginBtn" class="active" onclick="switchMode('login')">
+                        تسجيل دخول
+                    </button>
+                    <button id="registerBtn" onclick="switchMode('register')">
+                        إنشاء حساب جديد
+                    </button>
+                </div>
+
+                <form id="authForm" onsubmit="handleAuth(event)">
+                    <input
+                        type="text"
+                        id="authInput"
+                        class="auth-input"
+                        placeholder="اسم المستخدم"
+                        required
+                    />
+                    <button type="submit" class="auth-button" id="authSubmitBtn">
+                        🔓 دخول
+                    </button>
+                </form>
+
+                <p id="authError" class="error-message" style="display: none;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="screen">
+        <!-- HEADER -->
+        <header class="game-header">
+            <div class="header-left">
+                <h1 class="game-title">🎮 لعبة لغة الإشارة</h1>
+            </div>
+            <div class="header-center">
+                <div class="user-info">
+                    <span class="user-name">👤 <span id="userName"></span></span>
+                    <span class="separator">•</span>
+                    <span class="xp-badge">⭐ <span id="xpDisplay">0</span> نقاط</span>
+                    <span class="separator">•</span>
+                    <span class="lives-badge" id="livesDisplay">❤️ ❤️ ❤️</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="rules-btn" onclick="showRules()">
+                    📜 تعليمات
+                </button>
+                <button class="rules-btn test-btn" onclick="testLevel4()">
+                    🧪 اختبار المستوى 4
+                </button>
+                <button class="rules-btn test-btn" onclick="testLevel5()">
+                    🔄 اختبار المستوى 5
+                </button>
+                <button class="logout-btn" onclick="handleLogout()">
+                    🚪 خروج
+                </button>
+            </div>
+        </header>
+
+        <div class="achievement-panel">
+            <div class="achievement-title">🏅 إنجازاتك</div>
+            <div id="achievementText">ابدأ ولديك فرصة لجمع نقاط وإنجازات جديدة!</div>
+        </div>
+
+        <!-- MAIN GAME -->
+        <main class="game-main">
+            <!-- LEVEL INFO -->
+            <div class="level-info">
+                <h2 class="level-title" id="levelTitle">المستوى 1️⃣ - الأساسيات</h2>
+                <p class="difficulty">
+                    مستوى الصعوبة: <span class="difficulty-سهل" id="difficultyDisplay">سهل</span>
+                </p>
+            </div>
+
+            <!-- PROGRESS BAR -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text" id="progressText">السؤال 1 من 3</p>
+            </div>
+
+            <!-- QUESTION CARD -->
+            <div class="question-card">
+                <div class="question-number" id="questionNumber">سؤال #1</div>
+                <div class="word-display" id="wordDisplay">مرحبا 👋</div>
+            </div>
+
+            <!-- SKIP BUTTON -->
+            <div class="skip-container">
+                <button class="skip-btn-main" onclick="skipQuestion()">
+                    ⏭️ تخطي هذا السؤال
+                </button>
+            </div>
+
+            <!-- OPTIONS -->
+            <div class="options-container" id="optionsContainer">
+                <!-- سيتم إضافة الخيارات بواسطة JavaScript -->
+            </div>
+
+            <!-- MESSAGE -->
+            <div class="message-box" id="messageBox" style="display: none;"></div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="game-footer">
+            <p>تعلم لغة الإشارة بطريقة ممتعة وتفاعلية 👋</p>
+        </footer>
+    </div>
+
+    <div id="confettiContainer"></div>
+
+    <!-- RULES MODAL -->
+    <div id="rulesModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📜 تعليمات اللعبة وقواعدها</h2>
+                <button class="close-btn" onclick="hideRules()">✕</button>
+            </div>
+            <div class="modal-body">
+                <h3>🎯 الهدف من اللعبة</h3>
+                <p>تعلم لغة الإشارة بطريقة ممتعة وتفاعلية، والتقدم عبر المستويات المختلفة، وجمع أكبر عدد من النقاط.</p>
+
+                <h3>⚖️ قواعد اللعبة</h3>
+                <ul>
+                    <li><strong>نظام الأرواح (❤️):</strong> تبدأ اللعبة بـ 3 أرواح. كل إجابة خاطئة تقلل من عدد الأرواح بـ 1. عندما تنتهي الأرواح (تصبح 0)، تنتهي اللعبة.</li>
+                    <li><strong>نظام النقاط (⭐):</strong> تبدأ اللعبة بـ 10 نقاط مجاناً للتشجيع. كل إجابة صحيحة تعطيك +10 نقاط. النقاط تُحفظ تلقائياً في حسابك.</li>
+                    <li><strong>المستويات:</strong>
+                        <ul>
+                            <li>المستوى 1 (سهل): 3 أسئلة أساسية</li>
+                            <li>المستوى 2 (متوسط): 4 أسئلة متوسطة الصعوبة</li>
+                            <li>المستوى 3 (صعب): 4 أسئلة متقدمة</li>
+                            <li>المستوى 4 (توصيل): 4 مهام توصيل رسائل</li>
+                            <li>المستوى 5 (ترتيب): 6 ترتيبات للحركات</li>
+                        </ul>
+                    </li>
+                    <li><strong>كيفية الإجابة:</strong> اقرأ الكلمة المعروضة مع الرمز التعبيري، ثم اختر من بين 4 خيارات الحركة الصحيحة للغة الإشارة.</li>
+                    <li><strong>في لعبة التوصيل:</strong> ستظهر لك رسالة تحتاج توصيلها من شخص لآخر، اختر الحركة الصحيحة لتوصيل الرسالة بنجاح.</li>
+                    <li><strong>في ترتيب الحركات:</strong> ستظهر لك عبارة، وتحتاج ترتيب الحركات بالترتيب الصحيح لإكمال العبارة.</li>
+                    <li><strong>التقدم في اللعبة:</strong> يجب الإجابة على جميع أسئلة المستوى بشكل صحيح للانتقال للمستوى التالي. إذا أخطأت، ستفقد رحاً واحداً ويمكنك إعادة المحاولة.</li>
+                </ul>
+
+                <h3>🏆 شروط الفوز</h3>
+                <p>إكمال جميع المستويات الثلاثة بنجاح، والحصول على أعلى عدد ممكن من النقاط، وعدم فقدان جميع الأرواح قبل الانتهاء.</p>
+
+                <h3>💀 شروط الخسارة</h3>
+                <p>فقدان جميع الأرواح (3 أخطاء متتالية). في هذه الحالة، تنتهي اللعبة وتظهر نقاطك النهائية.</p>
+
+                <h3>💡 نصائح للعب بنجاح</h3>
+                <ul>
+                    <li>اقرأ الكلمة والرمز التعبيري بعناية</li>
+                    <li>حاول تخيل الحركة في ذهنك قبل الاختيار</li>
+                    <li>لا تتسرع في الإجابة، خذ وقتك</li>
+                    <li>إذا أخطأت، حاول تذكر الإجابة الصحيحة للمرة القادمة</li>
+                    <li>الهدف هو التعلم، ليس السرعة!</li>
+                    <li><strong>ميزة التخطي:</strong> يمكنك تخطي السؤال الصعب مجاناً في أي وقت</li>
+                </ul>
+
+                <h3>⏭️ ميزة التخطي</h3>
+                <p>يمكنك تخطي السؤال الصعب في أي وقت <strong>مجاناً</strong>. هذا يساعدك على:</p>
+                <ul>
+                    <li>الاستمرار في اللعب بدون خسارة رحلة</li>
+                    <li>العودة للسؤال لاحقاً عندما تكون مستعداً</li>
+                    <li>الحفاظ على تدفق اللعبة</li>
+                </ul>
+
+                <h3>🏆 المتصدرون المحليون</h3>
+                <ol id="leaderboardList" class="leaderboard-list"></ol>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
